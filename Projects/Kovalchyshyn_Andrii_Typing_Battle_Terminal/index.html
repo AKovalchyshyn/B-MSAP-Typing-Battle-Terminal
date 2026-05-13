@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Battle Terminal</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 255, 190, 0.12), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(0, 90, 180, 0.16), transparent 38%),
+        #02080d;
+      color: #eaffff;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 180px 1fr 180px;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: #d8fffb;
+      border: 1px solid rgba(90,255,220,0.42);
+      background: rgba(0,20,26,0.85);
+      padding: 11px 15px;
+      border-radius: 999px;
+      text-align: center;
+      font-weight: 800;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(0,255,210,0.22);
+      background: rgba(0,60,70,0.7);
+    }
+
+    .title {
+      text-align: center;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 56px);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(0,255,210,0.65),
+        0 0 34px rgba(0,120,255,0.25);
+    }
+
+    .title p {
+      margin: 10px auto 0;
+      max-width: 920px;
+      color: #97dbd6;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(4,18,24,0.84);
+      border: 1px solid rgba(110,255,225,0.2);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow:
+        0 0 26px rgba(0,220,180,0.07),
+        inset 0 0 22px rgba(0,220,180,0.04);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #c7fff4;
+    }
+
+    .terminal-input {
+      width: 100%;
+      height: 190px;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid rgba(110,255,225,0.28);
+      border-radius: 16px;
+      background: rgba(0,10,14,0.92);
+      color: #dffff7;
+      padding: 14px;
+      font-size: 16px;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    .terminal-input:focus {
+      border-color: rgba(180,255,245,0.75);
+      box-shadow: 0 0 16px rgba(0,255,210,0.12);
+    }
+
+    .hint {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #89cfc8;
+      margin-top: 12px;
+    }
+
+    .button-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid rgba(110,255,225,0.3);
+      background: linear-gradient(135deg, rgba(0,170,140,0.28), rgba(0,45,75,0.55));
+      color: #ecfffb;
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: 0.18s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(0,255,210,0.14);
+      background: linear-gradient(135deg, rgba(0,230,190,0.32), rgba(0,70,120,0.62));
+    }
+
+    .control {
+      margin: 16px 0;
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      color: #c4fff4;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .combat-stage {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(110,255,225,0.25);
+      background:
+        linear-gradient(rgba(0,255,210,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,210,0.04) 1px, transparent 1px),
+        #020b10;
+      background-size: 44px 44px;
+      box-shadow: inset 0 0 40px rgba(0,255,210,0.06);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .center-label {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(225,255,250,0.92);
+      letter-spacing: 4px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .scanline {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.018),
+        rgba(255,255,255,0.018) 1px,
+        transparent 1px,
+        transparent 6px
+      );
+      mix-blend-mode: screen;
+    }
+
+    .hud-corners div {
+      position: absolute;
+      width: 65px;
+      height: 65px;
+      border-color: rgba(185,255,240,0.82);
+      pointer-events: none;
+    }
+
+    .tl { left: 18px; top: 18px; border-top: 3px solid; border-left: 3px solid; }
+    .tr { right: 18px; top: 18px; border-top: 3px solid; border-right: 3px solid; }
+    .bl { left: 18px; bottom: 18px; border-bottom: 3px solid; border-left: 3px solid; }
+    .br { right: 18px; bottom: 18px; border-bottom: 3px solid; border-right: 3px solid; }
+
+    .game-over {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at center, rgba(255, 60, 80, 0.18), transparent 42%),
+        rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .game-over.hidden {
+      display: none;
+    }
+
+    .game-over-box {
+      width: min(520px, 88%);
+      border: 1px solid rgba(255, 120, 120, 0.55);
+      background: rgba(20, 4, 8, 0.92);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      box-shadow:
+        0 0 34px rgba(255, 60, 80, 0.24),
+        inset 0 0 28px rgba(255, 60, 80, 0.08);
+    }
+
+    .game-over-title {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 7px;
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(255, 70, 90, 0.95),
+        0 0 34px rgba(255, 0, 40, 0.5);
+    }
+
+    .game-over-subtitle {
+      margin-top: 8px;
+      color: #ffb3b3;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .game-over-stats {
+      margin: 22px 0;
+      display: grid;
+      gap: 8px;
+      color: #ffe0e0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .game-over-box button {
+      border-color: rgba(255, 160, 160, 0.5);
+      background: linear-gradient(135deg, rgba(180, 35, 55, 0.72), rgba(70, 10, 18, 0.9));
+    }
+
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stat {
+      border: 1px solid rgba(110,255,225,0.18);
+      background: rgba(0,90,90,0.09);
+      border-radius: 15px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      color: #74d0c1;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #34ffdd;
+      border-radius: 999px;
+      box-shadow: 0 0 14px #34ffdd;
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .log {
+      margin-top: 16px;
+      height: 190px;
+      overflow: hidden;
+      border: 1px solid rgba(110,255,225,0.18);
+      background: rgba(0,10,14,0.74);
+      border-radius: 16px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d3fff7;
+    }
+
+    .log-line {
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .log-time {
+      color: #55e9d2;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: #76aaa5;
+      font-size: 13px;
+    }
+
+    .shake {
+      animation: shake 0.18s linear 3;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(-4px,2px); }
+      50% { transform: translate(4px,-2px); }
+      75% { transform: translate(-2px,-1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    @media (max-width: 1280px) {
+      .layout { grid-template-columns: 1fr; }
+      .top-bar { grid-template-columns: 1fr; }
+      .title { text-align: left; }
+    }
+
+    @media (max-width: 720px) {
+      .page { padding: 14px; }
+      .title h1 { letter-spacing: 3px; }
+      .canvas-wrap { height: 460px; }
+
+      .game-over-title {
+        font-size: 38px;
+        letter-spacing: 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="top-bar">
+      <a class="back-btn" href="/">← Back to Portal</a>
+
+      <div class="title">
+        <h1>Typing Battle Terminal</h1>
+        <p>
+          Move the interceptor with WASD or Arrow keys. Typed letters become projectiles. Combat and system command words control the battle.
+          Procedural music automatically reacts to danger, boss waves and overdrive mode.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Command Input</h2>
+
+        <textarea
+          id="textInput"
+          class="terminal-input"
+          placeholder="Type here... Try STOP, RESUME, RESTART, REPAIR, SHIELD, EMP, LASER, BOMB or OVERDRIVE and press Space or Enter."></textarea>
+
+        <p class="hint">
+          Controls:<br>
+          • Move interceptor: WASD or Arrow keys<br>
+          • Any visible character = fire this letter<br>
+          • Space = shockwave, costs 10 energy<br>
+          • Enter = missile strike, costs 25 energy<br>
+          • Holding one key does not create repeated shots<br>
+          • Backspace = glitch penalty
+        </p>
+
+        <div class="button-grid">
+          <button id="demoBtn">Run Demo Battle</button>
+          <button id="burstBtn">Manual Burst</button>
+          <button id="exportBtn">Export Screenshot PNG</button>
+        </div>
+
+        <div class="control">
+          <label>
+            <span>Projectile Power</span>
+            <span id="powerValue">70</span>
+          </label>
+          <input id="powerSlider" type="range" min="20" max="140" value="70">
+        </div>
+
+        <div class="control">
+          <label>
+            <span>Enemy Spawn Rate</span>
+            <span id="spawnValue">45</span>
+          </label>
+          <input id="spawnSlider" type="range" min="15" max="75" value="45">
+        </div>
+
+        <p class="hint">
+          Combat commands:<br>
+          • REPAIR = restore base, costs 35 energy<br>
+          • SHIELD = reduce damage for 5 seconds, costs 30 energy<br>
+          • EMP = slow all enemies for 3.5 seconds, costs 40 energy<br>
+          • LASER = high damage beam, costs 25 energy<br>
+          • BOMB = area blast, costs 45 energy<br>
+          • OVERDRIVE = faster fire + stronger letters for 7 seconds, costs 50 energy
+        </p>
+
+        <p class="hint">
+          System commands:<br>
+          • STOP / PAUSE = pause battle, free<br>
+          • START / RESUME = continue battle, free<br>
+          • RESET / RESTART = restart battle, free<br>
+          Type command and press Space or Enter.
+        </p>
+
+        <p class="hint">
+          Music starts automatically after the first player action and changes with danger, boss enemies and overdrive.
+        </p>
+      </aside>
+
+      <main class="panel combat-stage">
+        <div id="stageWrap" class="canvas-wrap">
+          <canvas id="battleCanvas" width="900" height="520"></canvas>
+          <div class="center-label">Live Typing Battle Visualization</div>
+
+          <div id="gameOverOverlay" class="game-over hidden">
+            <div class="game-over-box">
+              <div class="game-over-title">GAME OVER</div>
+              <div class="game-over-subtitle">TERMINAL BASE DESTROYED</div>
+
+              <div class="game-over-stats">
+                <div>Final Score: <span id="finalScore">0</span></div>
+                <div>Reached Wave: <span id="finalWave">1</span></div>
+                <div>Targets Destroyed: <span id="finalKills">0</span></div>
+              </div>
+
+              <button id="restartOverlayBtn">Restart Battle</button>
+            </div>
+          </div>
+
+          <div class="scanline"></div>
+          <div class="hud-corners">
+            <div class="tl"></div>
+            <div class="tr"></div>
+            <div class="bl"></div>
+            <div class="br"></div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="panel">
+        <h2>Battle HUD</h2>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">System Status</div>
+            <div class="stat-value status-row">
+              <span class="dot"></span>
+              <span id="statusValue">STANDBY</span>
+            </div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="scoreValue">0</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Wave</div>
+            <div class="stat-value" id="waveValue">1</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Combo</div>
+            <div class="stat-value" id="comboValue">x0</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Energy</div>
+            <div class="stat-value" id="energyValue">0%</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Base Integrity</div>
+            <div class="stat-value" id="baseValue">100%</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Targets Destroyed</div>
+            <div class="stat-value" id="killsValue">0</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Typing Speed</div>
+            <div class="stat-value" id="speedValue">0 CPM</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Accuracy</div>
+            <div class="stat-value" id="accuracyValue">0%</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px;">Combat Log</h2>
+        <div id="log" class="log"></div>
+      </aside>
+    </div>
+
+    <div class="footer-note">
+      B-MSAP | Kovalchyshyn Andrii | Typing Battle Terminal
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("battleCanvas");
+    const ctx = canvas.getContext("2d");
+    const stageWrap = document.getElementById("stageWrap");
+
+    const textInput = document.getElementById("textInput");
+    const demoBtn = document.getElementById("demoBtn");
+    const burstBtn = document.getElementById("burstBtn");
+    const exportBtn = document.getElementById("exportBtn");
+
+    const powerSlider = document.getElementById("powerSlider");
+    const spawnSlider = document.getElementById("spawnSlider");
+    const powerValue = document.getElementById("powerValue");
+    const spawnValue = document.getElementById("spawnValue");
+
+    const statusValue = document.getElementById("statusValue");
+    const scoreValue = document.getElementById("scoreValue");
+    const waveValue = document.getElementById("waveValue");
+    const comboValue = document.getElementById("comboValue");
+    const energyValue = document.getElementById("energyValue");
+    const baseValue = document.getElementById("baseValue");
+    const killsValue = document.getElementById("killsValue");
+    const speedValue = document.getElementById("speedValue");
+    const accuracyValue = document.getElementById("accuracyValue");
+    const logBox = document.getElementById("log");
+
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const finalScore = document.getElementById("finalScore");
+    const finalWave = document.getElementById("finalWave");
+    const finalKills = document.getElementById("finalKills");
+    const restartOverlayBtn = document.getElementById("restartOverlayBtn");
+
+    const BASE_MAX_HP = 70;
+
+    const base = {
+      x: 70,
+      y: canvas.height / 2,
+      hp: BASE_MAX_HP
+    };
+
+    const interceptor = {
+      x: 180,
+      y: canvas.height / 2,
+      targetX: 180,
+      targetY: canvas.height / 2,
+      speed: 5.2,
+      radius: 17
+    };
+
+    let keys = {};
+    let projectiles = [];
+    let enemies = [];
+    let effects = [];
+    let floatingTexts = [];
+    let shockwaves = [];
+    let laserBeams = [];
+
+    let score = 0;
+    let wave = 1;
+    let combo = 0;
+    let energy = 0;
+    let kills = 0;
+    let shotsFired = 0;
+    let hits = 0;
+
+    let lastComboTime = 0;
+    let keyTimes = [];
+    let spawnTimer = 0;
+    let demoInterval = null;
+    let lastFrameTime = 0;
+    let frameCounter = 0;
+
+    let gameOverShown = false;
+    let lastNormalShotTime = 0;
+    const normalShotCooldown = 95;
+
+    let shieldUntil = 0;
+    let empUntil = 0;
+    let overdriveUntil = 0;
+    let isPaused = false;
+
+    let audioCtx = null;
+    let audioStarted = false;
+    let soundEnabled = true;
+    let musicTimer = null;
+    let musicStep = 0;
+
+    function ensureAudioStarted() {
+      if (audioStarted) return;
+
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        audioStarted = true;
+        startBackgroundMusic();
+        playTone(440, 0.10, "sine", 0.06);
+        setTimeout(() => playTone(660, 0.10, "sine", 0.05), 110);
+        addLog("Audio engine automatically started.");
+      } catch (e) {
+        soundEnabled = false;
+      }
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", volume = 0.08) {
+      if (!soundEnabled || !audioStarted || !audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = freq;
+
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playShotSound() {
+      const overdriveActive = performance.now() < overdriveUntil;
+      playTone(overdriveActive ? 860 + Math.random() * 180 : 620 + Math.random() * 180, 0.055, "square", overdriveActive ? 0.06 : 0.045);
+    }
+
+    function playShockSound() {
+      playTone(120, 0.18, "sawtooth", 0.09);
+      setTimeout(() => playTone(80, 0.16, "sine", 0.07), 70);
+    }
+
+    function playMissileSound() {
+      playTone(180, 0.12, "sawtooth", 0.08);
+      setTimeout(() => playTone(260, 0.12, "sawtooth", 0.07), 90);
+    }
+
+    function playExplosionSound() {
+      playTone(90 + Math.random() * 40, 0.13, "triangle", 0.09);
+      setTimeout(() => playTone(55, 0.12, "sawtooth", 0.06), 70);
+    }
+
+    function playGameOverSound() {
+      playTone(180, 0.25, "sawtooth", 0.09);
+      setTimeout(() => playTone(120, 0.28, "sawtooth", 0.08), 250);
+      setTimeout(() => playTone(70, 0.45, "sine", 0.09), 520);
+    }
+
+    function playCommandSound() {
+      playTone(330, 0.08, "triangle", 0.06);
+      setTimeout(() => playTone(495, 0.08, "triangle", 0.055), 90);
+      setTimeout(() => playTone(660, 0.12, "sine", 0.05), 180);
+    }
+
+    function playLaserSound() {
+      playTone(900, 0.08, "sawtooth", 0.07);
+      setTimeout(() => playTone(1250, 0.09, "square", 0.055), 80);
+    }
+
+    function playBombSound() {
+      playTone(70, 0.16, "sawtooth", 0.11);
+      setTimeout(() => playTone(45, 0.24, "triangle", 0.09), 90);
+      setTimeout(() => playTone(120, 0.08, "square", 0.05), 170);
+    }
+
+    function getMusicMode() {
+      if (base.hp <= 0) return "off";
+      if (isPaused) return "paused";
+      if (performance.now() < overdriveUntil) return "overdrive";
+      if (enemies.some(e => e.type === "boss")) return "boss";
+      if (base.hp / BASE_MAX_HP < 0.35) return "danger";
+      if (combo >= 10) return "combo";
+      return "normal";
+    }
+
+    function startBackgroundMusic() {
+      if (musicTimer) return;
+
+      const patterns = {
+        normal: {
+          notes: [110, 146.83, 164.81, 196, 220, 196, 164.81, 146.83],
+          volume: 0.035,
+          wave: "triangle"
+        },
+        danger: {
+          notes: [110, 130.81, 146.83, 164.81, 196, 164.81, 146.83, 130.81],
+          volume: 0.05,
+          wave: "sawtooth"
+        },
+        boss: {
+          notes: [55, 55, 73.42, 55, 82.41, 55, 98, 55],
+          volume: 0.07,
+          wave: "sawtooth"
+        },
+        combo: {
+          notes: [220, 246.94, 293.66, 329.63, 392, 329.63, 293.66, 246.94],
+          volume: 0.04,
+          wave: "square"
+        },
+        overdrive: {
+          notes: [220, 293.66, 440, 587.33, 660, 587.33, 440, 293.66],
+          volume: 0.055,
+          wave: "square"
+        },
+        paused: {
+          notes: [73.42, 73.42, 98, 73.42],
+          volume: 0.018,
+          wave: "sine"
+        }
+      };
+
+      musicTimer = setInterval(() => {
+        if (!soundEnabled || !audioStarted || !audioCtx || base.hp <= 0) return;
+
+        const mode = getMusicMode();
+        if (mode === "off") return;
+
+        const pattern = patterns[mode];
+        const note = pattern.notes[musicStep % pattern.notes.length];
+
+        playTone(note, 0.075, pattern.wave, pattern.volume);
+
+        if (musicStep % 4 === 0) {
+          playTone(note / 2, 0.11, "sine", pattern.volume * 0.75);
+        }
+
+        if (mode === "danger" && musicStep % 2 === 0) {
+          playTone(880, 0.045, "square", 0.025);
+        }
+
+        if (mode === "boss" && musicStep % 2 === 0) {
+          playTone(41.2, 0.14, "sawtooth", 0.045);
+        }
+
+        if (mode === "overdrive") {
+          playTone(note * 1.5, 0.04, "triangle", 0.025);
+        }
+
+        musicStep++;
+      }, 120);
+    }
+
+    function stopBackgroundMusic() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function getLastTypedWord() {
+      const value = textInput.value.trim();
+      if (!value) return "";
+
+      const words = value.split(/\s+/);
+      return words[words.length - 1].toUpperCase();
+    }
+
+    function addLog(text) {
+      const time = new Date().toLocaleTimeString();
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.innerHTML = `<span class="log-time">[${time}]</span> ${text}`;
+      logBox.prepend(line);
+
+      while (logBox.children.length > 8) {
+        logBox.removeChild(logBox.lastChild);
+      }
+    }
+
+    function createFloatingText(x, y, text, color = "#ffffff") {
+      floatingTexts.push({ x, y, text, color, life: 34 });
+    }
+
+    function createEffect(x, y, color = "cyan", size = 10) {
+      effects.push({ x, y, color, size, life: 18 });
+    }
+
+    function createShockwave(x, y, radiusSpeed = 8, damage = 22) {
+      shockwaves.push({
+        x,
+        y,
+        r: 8,
+        radiusSpeed,
+        life: 26,
+        damage,
+        hitIds: []
+      });
+
+      createEffect(x, y, "cyan", 24);
+    }
+
+    function createLaserBeam(x1, y1, x2, y2, color = "cyan") {
+      laserBeams.push({
+        x1,
+        y1,
+        x2,
+        y2,
+        color,
+        life: 12
+      });
+    }
+
+    function pauseBattle() {
+      if (isPaused) {
+        addLog("Battle is already paused.");
+        return;
+      }
+
+      isPaused = true;
+      createFloatingText(canvas.width / 2, 90, "BATTLE PAUSED", "#ffffff");
+      addLog("SYSTEM COMMAND: Battle paused.");
+      playCommandSound();
+    }
+
+    function resumeBattle() {
+      if (!isPaused) {
+        addLog("Battle is already running.");
+        return;
+      }
+
+      isPaused = false;
+      createFloatingText(canvas.width / 2, 90, "BATTLE RESUMED", "#8fffd8");
+      addLog("SYSTEM COMMAND: Battle resumed.");
+      startBackgroundMusic();
+      playCommandSound();
+      textInput.focus();
+    }
+
+    function tryExecuteCommand(word) {
+      if (!word) return false;
+
+      if (word === "STOP" || word === "PAUSE") {
+        pauseBattle();
+        return true;
+      }
+
+      if (word === "START" || word === "RESUME") {
+        resumeBattle();
+        return true;
+      }
+
+      if (word === "RESET" || word === "RESTART") {
+        resetBattle();
+        addLog(`SYSTEM COMMAND: ${word} executed.`);
+        return true;
+      }
+
+      if (isPaused) {
+        addLog(`Command ${word} ignored while paused. Use START or RESUME.`);
+        return true;
+      }
+
+      if (base.hp <= 0) {
+        return false;
+      }
+
+      if (word === "REPAIR") {
+        const cost = 35;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("REPAIR command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+        base.hp = clamp(base.hp + 20, 0, BASE_MAX_HP);
+
+        createFloatingText(base.x + 80, base.y - 40, "REPAIR +20", "#8fffd8");
+        createEffect(base.x + 30, base.y, "cyan", 30);
+        addLog("COMMAND ACCEPTED: REPAIR. Base integrity restored.");
+        playCommandSound();
+
+        return true;
+      }
+
+      if (word === "SHIELD") {
+        const cost = 30;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("SHIELD command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+        shieldUntil = performance.now() + 5000;
+
+        createFloatingText(base.x + 95, base.y - 45, "SHIELD ONLINE", "#9eeeff");
+        createEffect(base.x + 30, base.y, "cyan", 36);
+        addLog("COMMAND ACCEPTED: SHIELD. Base damage reduced for 5 seconds.");
+        playCommandSound();
+
+        return true;
+      }
+
+      if (word === "EMP") {
+        const cost = 40;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("EMP command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+        empUntil = performance.now() + 3500;
+
+        createFloatingText(interceptor.x + 70, interceptor.y - 45, "EMP BLAST", "#b8f7ff");
+        createShockwave(interceptor.x, interceptor.y, 13, 18);
+        addLog("COMMAND ACCEPTED: EMP. Enemy systems slowed.");
+        playCommandSound();
+
+        return true;
+      }
+
+      if (word === "LASER") {
+        const cost = 25;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("LASER command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+
+        const target = findNearestEnemy();
+
+        if (!target) {
+          createFloatingText(interceptor.x + 60, interceptor.y - 35, "NO TARGET", "#ffcc66");
+          addLog("LASER command failed: no target.");
+          return true;
+        }
+
+        createLaserBeam(interceptor.x + 22, interceptor.y, target.x, target.y, "cyan");
+        damageEnemy(target, 85);
+        createFloatingText(target.x, target.y - 35, "LASER HIT", "#b8f7ff");
+        addLog("COMMAND ACCEPTED: LASER. Focused beam fired.");
+        playLaserSound();
+
+        return true;
+      }
+
+      if (word === "BOMB") {
+        const cost = 45;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("BOMB command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+
+        const bx = interceptor.x + 130;
+        const by = interceptor.y;
+        const radius = 170;
+
+        createShockwave(bx, by, 18, 34);
+        createEffect(bx, by, "orange", 46);
+        createFloatingText(bx, by - 50, "BOMB", "#ffcc66");
+
+        for (const enemy of enemies) {
+          const dx = enemy.x - bx;
+          const dy = enemy.y - by;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < radius) {
+            const falloff = 1 - dist / radius;
+            damageEnemy(enemy, 55 * falloff + 18);
+          }
+        }
+
+        enemies = enemies.filter(e => e.hp > 0);
+        addLog("COMMAND ACCEPTED: BOMB. Area blast detonated.");
+        playBombSound();
+
+        return true;
+      }
+
+      if (word === "OVERDRIVE") {
+        const cost = 50;
+
+        if (energy < cost) {
+          createFloatingText(interceptor.x, interceptor.y - 38, "NO ENERGY", "#ffcc66");
+          addLog("OVERDRIVE command failed: not enough energy.");
+          return true;
+        }
+
+        energy -= cost;
+        overdriveUntil = performance.now() + 7000;
+
+        createFloatingText(interceptor.x + 80, interceptor.y - 45, "OVERDRIVE", "#ffffff");
+        createEffect(interceptor.x, interceptor.y, "white", 38);
+        addLog("COMMAND ACCEPTED: OVERDRIVE. Faster fire and stronger letters for 7 seconds.");
+        playCommandSound();
+        setTimeout(() => playTone(880, 0.12, "square", 0.06), 220);
+
+        return true;
+      }
+
+      return false;
+    }
+
+    function spawnEnemy() {
+      if (enemies.length >= 10) return;
+
+      let enemyType = "normal";
+      const roll = Math.random();
+
+      if (wave >= 2 && roll > 0.70) enemyType = "fast";
+      if (wave >= 3 && roll > 0.84) enemyType = "tank";
+      if (wave >= 4 && roll > 0.93) enemyType = "splitter";
+
+      let size = rand(16, 28);
+      let speed = rand(0.85, 1.35) + wave * 0.09;
+      let hp = Math.round(rand(14, 24) + wave * 3);
+
+      if (enemyType === "fast") {
+        size = rand(13, 20);
+        speed = rand(1.8, 2.7) + wave * 0.11;
+        hp = Math.round(rand(9, 16) + wave * 1.8);
+      }
+
+      if (enemyType === "tank") {
+        size = rand(28, 42);
+        speed = rand(0.45, 0.8) + wave * 0.05;
+        hp = Math.round(rand(45, 70) + wave * 7);
+      }
+
+      if (enemyType === "splitter") {
+        size = rand(20, 28);
+        speed = rand(1.0, 1.5) + wave * 0.08;
+        hp = Math.round(rand(22, 34) + wave * 4);
+      }
+
+      enemies.push({
+        id: Math.random().toString(36).slice(2),
+        x: canvas.width + size,
+        y: rand(70, canvas.height - 70),
+        size,
+        speed,
+        hp,
+        maxHp: hp,
+        type: enemyType
+      });
+    }
+
+    function spawnBoss() {
+      if (enemies.some(e => e.type === "boss")) return;
+
+      const size = 52;
+      const hp = 180 + wave * 35;
+
+      enemies.push({
+        id: Math.random().toString(36).slice(2),
+        x: canvas.width + size,
+        y: canvas.height / 2,
+        size,
+        speed: 0.45 + wave * 0.03,
+        hp,
+        maxHp: hp,
+        type: "boss"
+      });
+
+      addLog("WARNING: Boss target entered the battlefield.");
+      createFloatingText(canvas.width / 2, 90, "BOSS INCOMING", "#ff8080");
+      playTone(60, 0.35, "sawtooth", 0.08);
+    }
+
+    function spawnSplitterChildren(enemy) {
+      for (let i = 0; i < 2; i++) {
+        enemies.push({
+          id: Math.random().toString(36).slice(2),
+          x: enemy.x + rand(-8, 8),
+          y: enemy.y + rand(-35, 35),
+          size: 14,
+          speed: 2.1 + wave * 0.08,
+          hp: 12 + wave * 2,
+          maxHp: 12 + wave * 2,
+          type: "fast"
+        });
+      }
+
+      addLog("Splitter target divided into fast fragments.");
+    }
+
+    function findNearestEnemy() {
+      if (!enemies.length) return null;
+
+      let nearest = enemies[0];
+      let bestDist = Infinity;
+
+      for (const enemy of enemies) {
+        const dx = enemy.x - interceptor.x;
+        const dy = enemy.y - interceptor.y;
+        const d = dx * dx + dy * dy;
+
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = enemy;
+        }
+      }
+
+      return nearest;
+    }
+
+    function fireProjectile(char, special = "normal") {
+      if (base.hp <= 0 || isPaused) return;
+
+      const now = performance.now();
+      const overdriveActive = now < overdriveUntil;
+
+      if (now - lastComboTime < 520) {
+        combo++;
+      } else {
+        combo = 1;
+      }
+
+      lastComboTime = now;
+
+      keyTimes.push(now);
+      keyTimes = keyTimes.filter(t => now - t < 5000);
+
+      shotsFired++;
+
+      if (special === "normal") {
+        energy = clamp(energy + (overdriveActive ? 5 : 4), 0, 100);
+      }
+
+      const target = findNearestEnemy();
+
+      const sx = interceptor.x + 22;
+      const sy = interceptor.y;
+
+      const tx = target ? target.x : canvas.width - 60;
+      const ty = target ? target.y : interceptor.y + rand(-55, 55);
+
+      const powerScale = Number(powerSlider.value) / 70;
+      const speed = special === "missile" ? 10 * powerScale : (overdriveActive ? 10.5 : 8) * powerScale;
+
+      const angle = Math.atan2(ty - sy, tx - sx);
+
+      let visibleChar = char;
+
+      if (special === "missile") {
+        visibleChar = "↵";
+      }
+
+      if (special === "shock") {
+        visibleChar = "SPACE";
+      }
+
+      projectiles.push({
+        x: sx,
+        y: sy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: special === "missile" ? 24 : special === "shock" ? 20 : overdriveActive ? 28 : 22,
+        life: special === "missile" ? 90 : 70,
+        char: visibleChar,
+        damage: special === "missile" ? 34 : special === "shock" ? 18 : (12 + powerScale * 3) * (overdriveActive ? 1.55 : 1),
+        special,
+        overdrive: overdriveActive
+      });
+
+      createEffect(sx, sy, special === "missile" ? "orange" : overdriveActive ? "white" : "cyan", special === "missile" ? 16 : 10);
+
+      if (special === "missile") {
+        playMissileSound();
+      } else if (special === "shock") {
+        playShockSound();
+      } else {
+        playShotSound();
+      }
+    }
+
+    function triggerGlitchPenalty() {
+      if (isPaused || base.hp <= 0) return;
+
+      combo = 0;
+      energy = clamp(energy - 10, 0, 100);
+      base.hp = clamp(base.hp - 2, 0, BASE_MAX_HP);
+
+      stageWrap.classList.remove("shake");
+      void stageWrap.offsetWidth;
+      stageWrap.classList.add("shake");
+
+      createFloatingText(interceptor.x, interceptor.y - 32, "GLITCH", "#ff7e7e");
+      addLog("Backspace caused system glitch penalty.");
+      playTone(70, 0.12, "sawtooth", 0.06);
+    }
+
+    function damageEnemy(enemy, damage) {
+      enemy.hp -= damage;
+      hits++;
+      createEffect(enemy.x, enemy.y, "cyan", 10);
+
+      if (enemy.hp <= 0) {
+        score += enemy.type === "boss" ? 120 : 10 + wave * 2;
+        kills++;
+        energy = clamp(energy + (enemy.type === "boss" ? 25 : 5), 0, 100);
+
+        createEffect(enemy.x, enemy.y, enemy.type === "boss" ? "red" : "white", enemy.type === "boss" ? 38 : 22);
+        createFloatingText(enemy.x, enemy.y - 20, enemy.type === "boss" ? "+120" : "+10", "#ffffff");
+        playExplosionSound();
+
+        if (enemy.type === "splitter") {
+          spawnSplitterChildren(enemy);
+        }
+
+        if (enemy.type === "boss") {
+          addLog("Boss target destroyed.");
+        }
+
+        return true;
+      }
+
+      return false;
+    }
+
+    function updateInterceptor() {
+      if (keys["w"] || keys["ArrowUp"]) interceptor.targetY -= interceptor.speed;
+      if (keys["s"] || keys["ArrowDown"]) interceptor.targetY += interceptor.speed;
+      if (keys["a"] || keys["ArrowLeft"]) interceptor.targetX -= interceptor.speed;
+      if (keys["d"] || keys["ArrowRight"]) interceptor.targetX += interceptor.speed;
+
+      interceptor.targetX = clamp(interceptor.targetX, base.x + 70, canvas.width - 130);
+      interceptor.targetY = clamp(interceptor.targetY, 65, canvas.height - 65);
+
+      interceptor.x += (interceptor.targetX - interceptor.x) * 0.22;
+      interceptor.y += (interceptor.targetY - interceptor.y) * 0.22;
+    }
+
+    function updateProjectiles() {
+      const next = [];
+
+      for (const p of projectiles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+
+        let remove = false;
+
+        for (const enemy of enemies) {
+          if (remove) break;
+
+          const dx = p.x - enemy.x;
+          const dy = p.y - enemy.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < enemy.size + p.size * 0.45) {
+            if (p.special === "missile") {
+              createShockwave(p.x, p.y, 7, 26);
+
+              for (const e of enemies) {
+                const ex = e.x - p.x;
+                const ey = e.y - p.y;
+                const ed = Math.sqrt(ex * ex + ey * ey);
+
+                if (ed < 85) {
+                  damageEnemy(e, p.damage * (1 - ed / 100));
+                }
+              }
+            } else {
+              damageEnemy(enemy, p.damage);
+            }
+
+            remove = true;
+          }
+        }
+
+        if (!remove && p.life > 0 && p.x < canvas.width + 60 && p.y > -60 && p.y < canvas.height + 60) {
+          next.push(p);
+        }
+      }
+
+      projectiles = next;
+      enemies = enemies.filter(e => e.hp > 0);
+    }
+
+    function updateEnemies() {
+      const next = [];
+      const now = performance.now();
+      const empActive = now < empUntil;
+      const shieldActive = now < shieldUntil;
+
+      for (const enemy of enemies) {
+        enemy.x -= enemy.speed * (empActive ? 0.25 : 1);
+
+        const dx = enemy.x - interceptor.x;
+        const dy = enemy.y - interceptor.y;
+        const distToInterceptor = Math.sqrt(dx * dx + dy * dy);
+
+        if (distToInterceptor < enemy.size + interceptor.radius) {
+          let damage = 9;
+
+          if (shieldActive) {
+            damage = 2;
+            createFloatingText(interceptor.x, interceptor.y - 45, "SHIELD", "#9eeeff");
+          }
+
+          base.hp = clamp(base.hp - damage, 0, BASE_MAX_HP);
+          createEffect(interceptor.x, interceptor.y, "red", 18);
+          createFloatingText(interceptor.x, interceptor.y - 25, "HIT", "#ff9d9d");
+          combo = 0;
+          playTone(95, 0.12, "sawtooth", 0.06);
+          continue;
+        }
+
+        if (enemy.x - enemy.size <= base.x + 10) {
+          let damage = enemy.type === "boss" ? 25 : enemy.type === "tank" ? 16 : 12;
+
+          if (shieldActive) {
+            damage = Math.ceil(damage * 0.25);
+            createFloatingText(base.x + 70, base.y - 45, "SHIELD", "#9eeeff");
+          }
+
+          base.hp = clamp(base.hp - damage, 0, BASE_MAX_HP);
+          combo = 0;
+          createEffect(base.x + 25, base.y, "red", 20);
+          createFloatingText(base.x + 50, base.y - 30, `-${damage}`, "#ff9d9d");
+          addLog(`${enemy.type.toUpperCase()} target hit the base.`);
+          playTone(80, 0.14, "sawtooth", 0.08);
+        } else {
+          next.push(enemy);
+        }
+      }
+
+      enemies = next;
+    }
+
+    function updateShockwaves() {
+      shockwaves = shockwaves.filter(w => w.life > 0);
+
+      for (const w of shockwaves) {
+        w.r += w.radiusSpeed;
+        w.life--;
+
+        for (const enemy of enemies) {
+          if (w.hitIds.includes(enemy.id)) continue;
+
+          const dx = enemy.x - w.x;
+          const dy = enemy.y - w.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < w.r + enemy.size && dist > w.r - w.radiusSpeed - 12) {
+            damageEnemy(enemy, w.damage);
+            w.hitIds.push(enemy.id);
+          }
+        }
+      }
+
+      enemies = enemies.filter(e => e.hp > 0);
+    }
+
+    function updateEffects() {
+      effects = effects.filter(e => e.life > 0);
+      for (const e of effects) e.life--;
+
+      floatingTexts = floatingTexts.filter(t => t.life > 0);
+      for (const t of floatingTexts) {
+        t.y -= 0.6;
+        t.life--;
+      }
+
+      laserBeams = laserBeams.filter(b => b.life > 0);
+      for (const b of laserBeams) {
+        b.life--;
+      }
+    }
+
+    function drawBackground() {
+      ctx.fillStyle = "#020b10";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(70,255,220,0.06)";
+      ctx.lineWidth = 1;
+
+      for (let x = 0; x < canvas.width; x += 60) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+
+      for (let y = 0; y < canvas.height; y += 60) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      if (frameCounter % 2 === 0) {
+        ctx.fillStyle = "rgba(70,255,220,0.35)";
+        for (let i = 0; i < 18; i++) {
+          const x = (i * 157 + frameCounter * 2) % canvas.width;
+          const y = (i * 83) % canvas.height;
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawBase() {
+      ctx.save();
+
+      const baseRatio = base.hp / BASE_MAX_HP;
+      const shieldActive = performance.now() < shieldUntil;
+      const critical = baseRatio < 0.35;
+
+      const coreX = base.x + 8;
+      const coreY = base.y;
+
+      if (shieldActive) {
+        ctx.save();
+        ctx.shadowColor = "rgba(120,220,255,0.9)";
+        ctx.shadowBlur = 24;
+        ctx.strokeStyle = "rgba(120,220,255,0.88)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(coreX, coreY, 88, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(120,220,255,0.25)";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(coreX, coreY, 96, -Math.PI * 0.2, Math.PI * 1.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.shadowColor = critical ? "rgba(255,80,90,0.85)" : "rgba(60,255,220,0.8)";
+      ctx.shadowBlur = 18;
+
+      ctx.fillStyle = critical ? "rgba(255,80,90,0.18)" : "rgba(60,255,220,0.12)";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 28, base.y - 70);
+      ctx.lineTo(base.x + 64, base.y - 48);
+      ctx.lineTo(base.x + 78, base.y);
+      ctx.lineTo(base.x + 64, base.y + 48);
+      ctx.lineTo(base.x - 28, base.y + 70);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = critical ? "rgba(255,120,120,0.85)" : "rgba(90,255,230,0.75)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,15,20,0.92)";
+      ctx.beginPath();
+      ctx.roundRect(base.x - 12, base.y - 48, 60, 96, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(180,255,245,0.36)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.shadowColor = critical ? "rgba(255,80,90,0.95)" : "rgba(60,255,220,0.95)";
+      ctx.shadowBlur = 18;
+
+      ctx.fillStyle = critical ? "rgba(255,80,90,0.9)" : "rgba(60,255,220,0.92)";
+      ctx.beginPath();
+      ctx.arc(coreX, coreY, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(coreX, coreY, 30, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = critical ? "rgba(255,120,120,0.65)" : "rgba(90,255,230,0.55)";
+      ctx.beginPath();
+      ctx.moveTo(base.x + 48, base.y - 34);
+      ctx.lineTo(base.x + 82, base.y - 18);
+      ctx.lineTo(base.x + 82, base.y + 18);
+      ctx.lineTo(base.x + 48, base.y + 34);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(220,255,250,0.95)";
+      ctx.font = "bold 12px Arial";
+      ctx.fillText("CORE", base.x - 8, base.y - 82);
+
+      ctx.fillStyle = critical ? "rgba(255,140,140,0.95)" : "rgba(160,255,235,0.95)";
+      ctx.font = "bold 11px Arial";
+      ctx.fillText(critical ? "CRITICAL" : "ONLINE", base.x - 19, base.y + 88);
+
+      ctx.strokeStyle = "rgba(180,255,245,0.4)";
+      ctx.strokeRect(24, base.y + 104, 112, 11);
+
+      ctx.fillStyle = baseRatio > 0.45 ? "rgba(60,255,220,0.85)" : "rgba(255,120,120,0.9)";
+      ctx.fillRect(24, base.y + 104, 112 * baseRatio, 11);
+
+      ctx.fillStyle = "rgba(220,255,250,0.8)";
+      ctx.font = "bold 10px Arial";
+      ctx.fillText(`${Math.round(baseRatio * 100)}%`, 66, base.y + 131);
+
+      if (shieldActive) {
+        ctx.font = "bold 12px Arial";
+        ctx.fillStyle = "rgba(160,235,255,0.95)";
+        ctx.fillText("SHIELD", base.x - 26, base.y + 150);
+      }
+
+      ctx.restore();
+    }
+
+    function drawInterceptor() {
+      ctx.save();
+
+      ctx.translate(interceptor.x, interceptor.y);
+
+      const overdriveActive = performance.now() < overdriveUntil;
+
+      ctx.shadowColor = overdriveActive ? "rgba(255,255,255,0.95)" : "rgba(70,255,230,0.9)";
+      ctx.shadowBlur = overdriveActive ? 24 : 16;
+
+      ctx.fillStyle = overdriveActive ? "rgba(255,255,255,0.95)" : "rgba(70,255,230,0.9)";
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-18, -16);
+      ctx.lineTo(-9, 0);
+      ctx.lineTo(-18, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(220,255,250,0.85)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, overdriveActive ? 38 : 30, 0, Math.PI * 2);
+      ctx.strokeStyle = overdriveActive ? "rgba(255,255,255,0.28)" : "rgba(70,255,230,0.18)";
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(220,255,250,0.95)";
+      ctx.font = "bold 11px Arial";
+      ctx.fillText(overdriveActive ? "OD" : "INT", -10, -24);
+
+      ctx.restore();
+    }
+
+    function drawEnemies() {
+      for (const enemy of enemies) {
+        ctx.save();
+
+        const hpRatio = enemy.hp / enemy.maxHp;
+
+        let fill = "rgba(255,80,120,0.92)";
+        let glow = "rgba(255,90,120,0.65)";
+
+        if (enemy.type === "fast") {
+          fill = "rgba(255,210,70,0.95)";
+          glow = "rgba(255,210,70,0.75)";
+        }
+
+        if (enemy.type === "tank") {
+          fill = "rgba(190,80,255,0.95)";
+          glow = "rgba(190,80,255,0.75)";
+        }
+
+        if (enemy.type === "splitter") {
+          fill = "rgba(255,130,60,0.95)";
+          glow = "rgba(255,130,60,0.75)";
+        }
+
+        if (enemy.type === "boss") {
+          fill = "rgba(255,40,40,0.98)";
+          glow = "rgba(255,40,40,0.95)";
+        }
+
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = enemy.type === "boss" ? 22 : 9;
+
+        if (enemy.type === "tank" || enemy.type === "boss") {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.rect(enemy.x - enemy.size, enemy.y - enemy.size * 0.75, enemy.size * 2, enemy.size * 1.5);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(enemy.x + enemy.size, enemy.y);
+          ctx.lineTo(enemy.x - enemy.size * 0.6, enemy.y - enemy.size * 0.75);
+          ctx.lineTo(enemy.x - enemy.size, enemy.y);
+          ctx.lineTo(enemy.x - enemy.size * 0.6, enemy.y + enemy.size * 0.75);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = "rgba(255,220,220,0.8)";
+        ctx.strokeRect(enemy.x - enemy.size, enemy.y - enemy.size - 13, enemy.size * 2, 5);
+
+        ctx.fillStyle = "rgba(255,220,220,0.92)";
+        ctx.fillRect(enemy.x - enemy.size, enemy.y - enemy.size - 13, enemy.size * 2 * hpRatio, 5);
+
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.font = "bold 10px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(enemy.type.toUpperCase(), enemy.x, enemy.y + enemy.size + 16);
+
+        ctx.restore();
+      }
+    }
+
+    function drawProjectiles() {
+      for (const p of projectiles) {
+        ctx.save();
+
+        let color = p.overdrive ? "rgba(255,255,255,0.98)" : "rgba(70,255,230,0.95)";
+        let shadow = p.overdrive ? "rgba(255,255,255,0.95)" : "rgba(70,255,230,0.95)";
+
+        if (p.special === "missile") {
+          color = "rgba(255,190,90,0.98)";
+          shadow = "rgba(255,180,80,0.95)";
+        }
+
+        if (p.special === "shock") {
+          color = "rgba(120,220,255,0.98)";
+          shadow = "rgba(120,220,255,0.95)";
+        }
+
+        ctx.shadowColor = shadow;
+        ctx.shadowBlur = p.special === "missile" || p.overdrive ? 18 : 14;
+
+        ctx.strokeStyle = p.special === "missile"
+          ? "rgba(255,180,80,0.38)"
+          : p.overdrive
+            ? "rgba(255,255,255,0.45)"
+            : "rgba(70,255,230,0.35)";
+
+        ctx.lineWidth = p.special === "missile" ? 4 : p.overdrive ? 3 : 2;
+
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.vx * 3.5, p.y - p.vy * 3.5);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = p.special === "shock"
+          ? "bold 18px Consolas"
+          : p.overdrive
+            ? "bold 28px Consolas"
+            : "bold 24px Consolas";
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.char, p.x, p.y);
+
+        ctx.restore();
+      }
+    }
+
+    function drawShockwaves() {
+      for (const w of shockwaves) {
+        const alpha = w.life / 26;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(80,255,230,${0.55 * alpha})`;
+        ctx.lineWidth = 3 * alpha;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawLaserBeams() {
+      for (const b of laserBeams) {
+        const alpha = b.life / 12;
+
+        ctx.save();
+        ctx.strokeStyle = b.color === "cyan"
+          ? `rgba(120,255,255,${alpha})`
+          : `rgba(255,255,255,${alpha})`;
+        ctx.lineWidth = 7 * alpha;
+        ctx.shadowColor = "rgba(120,255,255,0.95)";
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    function drawEffects() {
+      for (const e of effects) {
+        const alpha = e.life / 18;
+
+        let color = "80,255,230";
+        if (e.color === "red") color = "255,100,100";
+        if (e.color === "orange") color = "255,190,90";
+        if (e.color === "white") color = "255,255,255";
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(${color},${alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size * (1.5 - alpha), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const t of floatingTexts) {
+        const alpha = t.life / 34;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = t.color;
+        ctx.font = "bold 14px Consolas";
+        ctx.textAlign = "center";
+        ctx.fillText(t.text, t.x, t.y);
+        ctx.restore();
+      }
+    }
+
+    function drawOverlay() {
+      ctx.save();
+
+      const now = performance.now();
+      const empActive = now < empUntil;
+      const shieldActive = now < shieldUntil;
+      const overdriveActive = now < overdriveUntil;
+      const bossActive = enemies.some(e => e.type === "boss");
+
+      ctx.fillStyle = "rgba(70,255,220,0.9)";
+      ctx.font = "bold 17px Arial";
+      ctx.fillText("TERMINAL DEFENSE ACTIVE", 26, 42);
+
+      ctx.font = "13px Arial";
+      ctx.fillStyle = "rgba(70,255,220,0.62)";
+      ctx.fillText("TYPE COMMANDS TO CONTROL BATTLE", 26, 64);
+
+      let statusY = 86;
+
+      if (isPaused) {
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fillText("SYSTEM PAUSED", 26, statusY);
+        statusY += 22;
+      }
+
+      if (shieldActive) {
+        ctx.fillStyle = "rgba(120,220,255,0.95)";
+        ctx.fillText("SHIELD ONLINE", 26, statusY);
+        statusY += 22;
+      }
+
+      if (empActive) {
+        ctx.fillStyle = "rgba(180,245,255,0.95)";
+        ctx.fillText("EMP ACTIVE", 26, statusY);
+        statusY += 22;
+      }
+
+      if (overdriveActive) {
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fillText("OVERDRIVE ACTIVE", 26, statusY);
+        statusY += 22;
+      }
+
+      if (bossActive) {
+        ctx.fillStyle = "rgba(255,120,120,0.95)";
+        ctx.fillText("BOSS MUSIC MODE", 26, statusY);
+      }
+
+      ctx.textAlign = "right";
+      ctx.font = "bold 15px Arial";
+      ctx.fillStyle = "rgba(220,255,250,0.9)";
+      ctx.fillText(`WAVE ${wave}`, canvas.width - 26, 42);
+      ctx.fillText(`SCORE ${score}`, canvas.width - 26, 64);
+
+      drawEnergyBar(canvas.width - 190, 82, 140, 8, energy, "rgba(70,255,220,0.85)");
+
+      ctx.font = "10px Arial";
+      ctx.fillStyle = "rgba(180,255,245,0.78)";
+      ctx.fillText("ENERGY", canvas.width - 26, 96);
+
+      const mode = getMusicMode().toUpperCase();
+      ctx.fillStyle = "rgba(180,255,245,0.78)";
+      ctx.fillText(`MUSIC: ${mode}`, canvas.width - 26, 118);
+
+      ctx.restore();
+    }
+
+    function drawEnergyBar(x, y, w, h, value, fillStyle) {
+      ctx.strokeStyle = "rgba(180,255,245,0.35)";
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = fillStyle;
+      ctx.fillRect(x, y, w * value / 100, h);
+    }
+
+    function drawPausedOverlay() {
+      ctx.save();
+
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(240,255,252,0.95)";
+      ctx.font = "bold 46px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("BATTLE PAUSED", canvas.width / 2, canvas.height / 2);
+
+      ctx.font = "bold 15px Arial";
+      ctx.fillStyle = "rgba(170,255,240,0.85)";
+      ctx.fillText("Type START or RESUME and press Enter / Space", canvas.width / 2, canvas.height / 2 + 34);
+
+      ctx.restore();
+    }
+
+    function updateStats() {
+      const now = performance.now();
+      keyTimes = keyTimes.filter(t => now - t < 5000);
+
+      const cpm = Math.round((keyTimes.length / 5) * 60);
+      const accuracy = shotsFired > 0 ? Math.round((hits / shotsFired) * 100) : 0;
+      const basePercent = Math.round((base.hp / BASE_MAX_HP) * 100);
+
+      scoreValue.textContent = score;
+      waveValue.textContent = wave;
+      comboValue.textContent = `x${combo}`;
+      energyValue.textContent = `${Math.round(energy)}%`;
+      baseValue.textContent = `${basePercent}%`;
+      killsValue.textContent = kills;
+      speedValue.textContent = `${cpm} CPM`;
+      accuracyValue.textContent = `${accuracy}%`;
+
+      if (base.hp <= 0) {
+        statusValue.textContent = "BASE LOST";
+      } else if (isPaused) {
+        statusValue.textContent = "PAUSED";
+      } else if (performance.now() < overdriveUntil) {
+        statusValue.textContent = "OVERDRIVE";
+      } else if (performance.now() < empUntil) {
+        statusValue.textContent = "EMP ACTIVE";
+      } else if (performance.now() < shieldUntil) {
+        statusValue.textContent = "SHIELD ONLINE";
+      } else if (combo >= 8) {
+        statusValue.textContent = "COMBO ACTIVE";
+      } else if (shotsFired > 0) {
+        statusValue.textContent = "ENGAGED";
+      } else {
+        statusValue.textContent = "STANDBY";
+      }
+    }
+
+    function showGameOver() {
+      if (gameOverShown) return;
+
+      gameOverShown = true;
+
+      finalScore.textContent = score;
+      finalWave.textContent = wave;
+      finalKills.textContent = kills;
+
+      gameOverOverlay.classList.remove("hidden");
+      addLog("GAME OVER: terminal base destroyed.");
+      playGameOverSound();
+      stopBackgroundMusic();
+    }
+
+    function gameTick() {
+      frameCounter++;
+
+      drawBackground();
+
+      if (isPaused) {
+        drawShockwaves();
+        drawBase();
+        drawInterceptor();
+        drawEnemies();
+        drawProjectiles();
+        drawLaserBeams();
+        drawEffects();
+        drawOverlay();
+        drawPausedOverlay();
+        updateStats();
+        return;
+      }
+
+      const spawnIntensity = Number(spawnSlider.value);
+      spawnTimer++;
+
+      const spawnEvery = Math.max(28, 110 - spawnIntensity - wave * 4);
+
+      if (spawnTimer >= spawnEvery && base.hp > 0) {
+        spawnEnemy();
+        spawnTimer = 0;
+      }
+
+      if (kills >= wave * 8) {
+        wave++;
+        addLog(`Wave ${wave} started.`);
+        createFloatingText(canvas.width / 2, 70, `WAVE ${wave}`, "#ffffff");
+
+        if (wave % 3 === 0) {
+          spawnBoss();
+        }
+      }
+
+      updateInterceptor();
+      updateProjectiles();
+      updateEnemies();
+      updateShockwaves();
+      updateEffects();
+
+      drawShockwaves();
+      drawBase();
+      drawInterceptor();
+      drawEnemies();
+      drawProjectiles();
+      drawLaserBeams();
+      drawEffects();
+      drawOverlay();
+
+      energy = clamp(energy - 0.035, 0, 100);
+
+      if (combo > 0 && performance.now() - lastComboTime > 1300) {
+        combo = Math.max(0, combo - 1);
+        lastComboTime = performance.now();
+      }
+
+      if (base.hp <= 0) {
+        showGameOver();
+      }
+
+      updateStats();
+    }
+
+    function gameLoop(timestamp) {
+      if (timestamp - lastFrameTime >= 40) {
+        gameTick();
+        lastFrameTime = timestamp;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function processKey(event) {
+      ensureAudioStarted();
+
+      const key = event.key;
+
+      if (event.repeat) {
+        return;
+      }
+
+      if (key === "Enter") {
+        event.preventDefault();
+
+        const lastWord = getLastTypedWord();
+
+        if (tryExecuteCommand(lastWord)) {
+          return;
+        }
+
+        if (isPaused || base.hp <= 0) {
+          return;
+        }
+
+        if (energy >= 25) {
+          energy -= 25;
+          fireProjectile("↵", "missile");
+          createFloatingText(interceptor.x, interceptor.y - 38, "MISSILE", "#ffcc66");
+        } else {
+          createFloatingText(interceptor.x, interceptor.y - 35, "NO ENERGY", "#ffcc66");
+          addLog("Missile strike failed: not enough energy.");
+        }
+
+        return;
+      }
+
+      if (event.code === "Space") {
+        event.preventDefault();
+
+        const lastWord = getLastTypedWord();
+
+        if (tryExecuteCommand(lastWord)) {
+          return;
+        }
+
+        if (isPaused || base.hp <= 0) {
+          textInput.value += " ";
+          return;
+        }
+
+        if (energy >= 10) {
+          energy -= 10;
+          createShockwave(interceptor.x, interceptor.y, 11, 28);
+          fireProjectile("SPACE", "shock");
+          createFloatingText(interceptor.x, interceptor.y - 38, "SHOCKWAVE", "#9eeeff");
+          addLog("Shockwave emitted from interceptor.");
+        } else {
+          createFloatingText(interceptor.x, interceptor.y - 35, "NO ENERGY", "#ffcc66");
+          addLog("Shockwave failed: not enough energy.");
+        }
+
+        textInput.value += " ";
+        return;
+      }
+
+      if (key === "Backspace") {
+        if (!isPaused && base.hp > 0) {
+          triggerGlitchPenalty();
+        }
+        return;
+      }
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)) {
+        event.preventDefault();
+        return;
+      }
+
+      if (isPaused || base.hp <= 0) {
+        return;
+      }
+
+      if (key.length === 1) {
+        const now = performance.now();
+        const cooldown = now < overdriveUntil ? 45 : normalShotCooldown;
+
+        if (now - lastNormalShotTime < cooldown) {
+          return;
+        }
+
+        lastNormalShotTime = now;
+        fireProjectile(key.toUpperCase(), "normal");
+      }
+    }
+
+    function manualBurst() {
+      ensureAudioStarted();
+
+      if (base.hp <= 0 || isPaused) return;
+
+      const chars = "DEFENSE";
+
+      for (let i = 0; i < chars.length; i++) {
+        setTimeout(() => {
+          fireProjectile(chars[i], i === chars.length - 1 ? "missile" : "normal");
+        }, i * 90);
+      }
+
+      addLog("Manual burst sequence executed.");
+    }
+
+    function runDemoBattle() {
+      ensureAudioStarted();
+
+      if (demoInterval) {
+        clearInterval(demoInterval);
+        demoInterval = null;
+      }
+
+      if (base.hp <= 0 || isPaused) return;
+
+      textInput.focus();
+
+      const sequence = "LASER BOMB REPAIR SHIELD OVERDRIVE EMP STOP RESUME TERMINAL DEFENSE ";
+      let i = 0;
+
+      demoInterval = setInterval(() => {
+        if (base.hp <= 0) {
+          clearInterval(demoInterval);
+          demoInterval = null;
+          return;
+        }
+
+        if (isPaused) {
+          resumeBattle();
+        }
+
+        interceptor.targetY = 80 + Math.sin(i * 0.35) * 160 + canvas.height / 2;
+        interceptor.targetY = clamp(interceptor.targetY, 65, canvas.height - 65);
+
+        const ch = sequence[i % sequence.length];
+        textInput.value += ch;
+
+        if (ch === " ") {
+          const lastWord = getLastTypedWord();
+
+          if (!tryExecuteCommand(lastWord)) {
+            if (energy >= 10) {
+              energy -= 10;
+              createShockwave(interceptor.x, interceptor.y, 11, 28);
+              fireProjectile("SPACE", "shock");
+            } else {
+              fireProjectile("T", "normal");
+            }
+          }
+        } else {
+          fireProjectile(ch.toUpperCase(), "normal");
+        }
+
+        i++;
+
+        if (i > sequence.length) {
+          if (energy >= 25) {
+            energy -= 25;
+            fireProjectile("↵", "missile");
+          }
+          clearInterval(demoInterval);
+          demoInterval = null;
+          addLog("Demo battle finished.");
+        }
+      }, 115);
+    }
+
+    function resetBattle() {
+      ensureAudioStarted();
+
+      if (demoInterval) {
+        clearInterval(demoInterval);
+        demoInterval = null;
+      }
+
+      textInput.value = "";
+      projectiles = [];
+      enemies = [];
+      effects = [];
+      floatingTexts = [];
+      shockwaves = [];
+      laserBeams = [];
+
+      score = 0;
+      wave = 1;
+      combo = 0;
+      energy = 0;
+      kills = 0;
+      shotsFired = 0;
+      hits = 0;
+      keyTimes = [];
+      spawnTimer = 0;
+
+      base.hp = BASE_MAX_HP;
+      shieldUntil = 0;
+      empUntil = 0;
+      overdriveUntil = 0;
+
+      isPaused = false;
+      gameOverShown = false;
+      gameOverOverlay.classList.add("hidden");
+      lastNormalShotTime = 0;
+
+      interceptor.x = 180;
+      interceptor.y = canvas.height / 2;
+      interceptor.targetX = 180;
+      interceptor.targetY = canvas.height / 2;
+
+      logBox.innerHTML = "";
+      addLog("Battle reset.");
+      startBackgroundMusic();
+
+      updateStats();
+      textInput.focus();
+    }
+
+    function exportScreenshot() {
+      ensureAudioStarted();
+
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 1400;
+      exportCanvas.height = 900;
+
+      const ectx = exportCanvas.getContext("2d");
+
+      const gradient = ectx.createLinearGradient(0, 0, exportCanvas.width, exportCanvas.height);
+      gradient.addColorStop(0, "#02080d");
+      gradient.addColorStop(1, "#06212b");
+
+      ectx.fillStyle = gradient;
+      ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      ectx.fillStyle = "rgba(235,255,250,0.98)";
+      ectx.font = "bold 46px Arial";
+      ectx.fillText("TYPING BATTLE TERMINAL", 50, 75);
+
+      const basePercent = Math.round((base.hp / BASE_MAX_HP) * 100);
+
+      ectx.font = "19px Arial";
+      ectx.fillStyle = "rgba(170,255,240,0.85)";
+      ectx.fillText(`Wave: ${wave} | Score: ${score} | Combo: x${combo} | Base Integrity: ${basePercent}%`, 52, 108);
+
+      ectx.drawImage(canvas, 50, 140, 900, 520);
+
+      ectx.strokeStyle = "rgba(120,255,225,0.3)";
+      ectx.strokeRect(980, 140, 360, 520);
+
+      ectx.fillStyle = "rgba(240,255,252,0.95)";
+      ectx.font = "bold 27px Arial";
+      ectx.fillText("BATTLE REPORT", 1010, 190);
+
+      ectx.font = "19px Arial";
+      ectx.fillStyle = "rgba(195,255,245,0.92)";
+
+      const lines = [
+        `System Status: ${statusValue.textContent}`,
+        `Music Mode: ${getMusicMode().toUpperCase()}`,
+        `Score: ${score}`,
+        `Wave: ${wave}`,
+        `Combo: x${combo}`,
+        `Energy: ${Math.round(energy)}%`,
+        `Base Integrity: ${basePercent}%`,
+        `Targets Destroyed: ${kills}`,
+        `Typing Speed: ${speedValue.textContent}`,
+        `Accuracy: ${accuracyValue.textContent}`,
+        `Commands: STOP / RESUME / RESTART / REPAIR / SHIELD / EMP / LASER / BOMB / OVERDRIVE`
+      ];
+
+      lines.forEach((line, i) => {
+        ectx.fillText(line, 1010, 245 + i * 32);
+      });
+
+      ectx.fillStyle = "rgba(170,255,240,0.75)";
+      ectx.font = "bold 20px Arial";
+      ectx.fillText("B-MSAP | Kovalchyshyn Andrii", 50, 830);
+
+      const link = document.createElement("a");
+      link.download = "typing_battle_terminal_export.png";
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    }
+
+    textInput.addEventListener("keydown", processKey);
+
+    window.addEventListener("keydown", (event) => {
+      ensureAudioStarted();
+
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      keys[key] = true;
+    });
+
+    window.addEventListener("keyup", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      keys[key] = false;
+    });
+
+    window.addEventListener("pointerdown", () => {
+      ensureAudioStarted();
+      textInput.focus();
+    }, { once: true });
+
+    demoBtn.addEventListener("click", runDemoBattle);
+    burstBtn.addEventListener("click", manualBurst);
+    restartOverlayBtn.addEventListener("click", resetBattle);
+    exportBtn.addEventListener("click", exportScreenshot);
+
+    powerSlider.addEventListener("input", () => {
+      powerValue.textContent = powerSlider.value;
+    });
+
+    spawnSlider.addEventListener("input", () => {
+      spawnValue.textContent = spawnSlider.value;
+    });
+
+    addLog("Typing Battle Terminal initialized.");
+    addLog("Audio will start automatically after the first player action.");
+    addLog("System commands: STOP, START, RESUME, RESET, RESTART.");
+    updateStats();
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
